@@ -1,12 +1,16 @@
 'use client';
 
 import React, { useState, useCallback, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { Text } from '@repo/ui/text';
-import Lottie from 'react-lottie-player';
 import useEmblaCarousel from 'embla-carousel-react';
 import { tv } from 'tailwind-variants';
 import { type SanityAnimationBlock, type SanityAnimationSlide } from '@/types/sanity-payloads';
 import SanityPortableText from '../atoms/SanityPortableText';
+
+// lottie-web uses `document` as soon as it loads, so it can only run in the browser.
+// Rendering it on the server crashed the page with "document is not defined".
+const Lottie = dynamic(() => import('react-lottie-player'), { ssr: false });
 
 function TextSlide({ title, description }: SanityAnimationSlide) {
   return (
