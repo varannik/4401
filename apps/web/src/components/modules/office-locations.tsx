@@ -78,13 +78,25 @@ function OfficeLocation({ title, address, location, bgColor }: SanityOfficeLocat
     if (map.current) {
       return;
     } // initialize map only once
-    map.current = new mapboxgl.Map({
-      container: mapContainer.current!,
-      style: 'mapbox://styles/mapbox/streets-v12',
-      zoom,
-      touchZoomRotate: false,
-      dragRotate: false,
-    });
+    if (!mapboxgl.accessToken) {
+      // eslint-disable-next-line no-console -- explain the missing map in the browser console
+      console.warn('Office map hidden: NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN is not set');
+      return;
+    }
+    try {
+      map.current = new mapboxgl.Map({
+        container: mapContainer.current!,
+        style: 'mapbox://styles/mapbox/streets-v12',
+        zoom,
+        touchZoomRotate: false,
+        dragRotate: false,
+      });
+    } catch (error) {
+      // No WebGL in this browser, or Mapbox failed: hide the map instead of crashing the page
+      // eslint-disable-next-line no-console -- explain the missing map in the browser console
+      console.error('Office map could not be shown:', error);
+      return;
+    }
     return () => {
       map.current?.remove();
       map.current = null;
